@@ -28,7 +28,8 @@
   try { if (/^[a-f0-9]{32}$/.test(k)) localStorage.setItem('mhp_k', k); else k = localStorage.getItem('mhp_k') || ''; } catch (e) {}
   if (/^[a-f0-9]{32}$/.test(k)) {
     var f = document.createElement('iframe');
-    f.src = APP + '?k=' + k;
+    var go = new URLSearchParams(location.search).get('go');
+    f.src = APP + '?k=' + k + (go === 'next' ? '&go=next' : '');   // coach 'Start session' opens their next workout
     f.title = 'MH Performance';
     f.allow = 'camera; clipboard-write';
     document.body.appendChild(f);
