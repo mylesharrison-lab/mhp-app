@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MH Performance</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MH Performance">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" sizes="192x192" href="icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #F4F5F8; }
+  .msg { color: #fff; font-family: -apple-system, system-ui, sans-serif; font-size: 18px; padding: 40px 24px; text-align: center; }
+</style>
+</head>
+<body>
+<script>
+  // MH Performance launcher (27 Nov 2026). Shows the client's app full screen so the home screen icon is the MHP logo.
+  // The client's key is only ever in their own link. Nothing is stored here.
+  var APP = 'https://script.google.com/macros/s/AKfycbzHkZ7vHEsHOlu0vOwUkYIMXscAduI01lbJLcZgMgyuhmaNaEoAQvFPl55J-lxrLRhCZw/exec';
+  var k = (new URLSearchParams(location.search).get('k') || '').toLowerCase();
+  // remember the key on this phone, so a shortcut that lost its link still opens the right app
+  try { if (/^[a-f0-9]{32}$/.test(k)) localStorage.setItem('mhp_k', k); else k = localStorage.getItem('mhp_k') || ''; } catch (e) {}
+  if (/^[a-f0-9]{32}$/.test(k)) {
+    var f = document.createElement('iframe');
+    f.src = APP + '?k=' + k;
+    f.title = 'MH Performance';
+    f.allow = 'camera; clipboard-write';
+    document.body.appendChild(f);
+  } else {
+    document.body.innerHTML = '<div class="msg">This link is not working. Please message Myles for a new one.</div>';
+  }
+</script>
+</body>
+</html>
