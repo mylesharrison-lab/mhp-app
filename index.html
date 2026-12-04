@@ -15,10 +15,16 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #F4F5F8; }
+  #splash { position: fixed; inset: 0; z-index: 2; background: #000; display: flex; align-items: center; justify-content: center; transition: opacity .35s; }
+  #splash img { width: 110px; height: 110px; border-radius: 24px; animation: mhpPulse 1.4s ease-in-out infinite; }
+  #splash.gone { opacity: 0; pointer-events: none; }
+  @keyframes mhpPulse { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.06); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } }
   .msg { color: #fff; font-family: -apple-system, system-ui, sans-serif; font-size: 18px; padding: 40px 24px; text-align: center; }
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading MH Performance"><img src="icon-512.png" alt=""></div>
 <script>
   // MH Performance launcher (27 Nov 2026). Shows the client's app full screen so the home screen icon is the MHP logo.
   // The client's key is only ever in their own link. Nothing is stored here.
@@ -33,6 +39,11 @@
     f.title = 'MH Performance';
     f.allow = 'camera; clipboard-write';
     document.body.appendChild(f);
+    // Logo splash (4 Dec 2026): stays until the app says it has drawn, with safety timeouts so it can never get stuck.
+    var sp = document.getElementById('splash'), hide = function () { if (sp) { sp.className = 'gone'; setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); sp = null; }, 400); } };
+    window.addEventListener('message', function (e) { if (e.data === 'mhp-ready') hide(); });
+    f.addEventListener('load', function () { setTimeout(hide, 6000); });
+    setTimeout(hide, 15000);
   } else {
     document.body.innerHTML = '<div class="msg">This link is not working. Please message Myles for a new one.</div>';
   }
