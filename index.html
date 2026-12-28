@@ -44,6 +44,14 @@
     // Logo splash (4 Dec 2026): stays until the app says it has drawn, with safety timeouts so it can never get stuck.
     var sp = document.getElementById('splash'), hide = function () { if (sp) { sp.className = 'gone'; setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); sp = null; }, 400); } };
     window.addEventListener('message', function (e) { if (e.data === 'mhp-ready') hide(); });
+    // Barcode scanner (28 Dec 2026): only the app inside this page can ask for a scan, and only it gets the answer.
+    var scan = null, load = function () { return scan = scan || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'scan/scan.js'; s.onload = function () { ok(window.MhpScan); }; s.onerror = function () { scan = null; s.remove(); no(); }; document.head.appendChild(s); }); };
+    window.addEventListener('message', function (e) {
+      if (!e.data || !/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.source) return;
+      if (e.data.mhp === 'scan-warm') load().then(function (m) { m.warm().catch(function () {}); }, function () {});
+      if (e.data.mhp !== 'scan') return; var src = e.source, org = e.origin, say = function (o) { o.mhp = 'scan-' + o.mhp; src.postMessage(o, org); };
+      say({ mhp: 'ok' }); load().then(function (m) { m.open(function (r) { say({ mhp: 'done', r: r }); }); }, function () { say({ mhp: 'done', r: null, fail: true }); });
+    });
     f.addEventListener('load', function () { setTimeout(hide, 6000); });
     setTimeout(hide, 15000);
   } else {

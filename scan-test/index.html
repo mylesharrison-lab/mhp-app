@@ -43,7 +43,7 @@
     <div class="two"><button id="copy">Copy results</button><button id="clear">Start again</button></div></div>
   <p class="sub">Food details come from Open Food Facts, a free database anyone can edit. Always check the packet. Don't use this for allergies.</p>
 </main>
-<script src="reader.js"></script>
+<script src="../scan/reader.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, KEY = 'mhp_scan_test';
@@ -59,7 +59,7 @@
         if (have.indexOf('ean_13') >= 0) { var d = new BarcodeDetector({ formats: FORMATS.filter(function (f) { return have.indexOf(f) >= 0; }) }); how = "phone's own reader"; return async function (c) { var r = await d.detect(c); return r[0] && r[0].rawValue; }; }
       } catch (e) {}
     }
-    await ZXingWASM.prepareZXingModule({ overrides: { locateFile: function (p) { return p.slice(-5) === '.wasm' ? 'reader.wasm' : p; } }, fireImmediately: true });
+    await ZXingWASM.prepareZXingModule({ overrides: { locateFile: function (p) { return p.slice(-5) === '.wasm' ? "../scan/reader.wasm" : p; } }, fireImmediately: true });
     how = 'our reader';
     // The library's own light and dark split misreads blurry barcodes as other valid numbers (7 in 240), so split it here, two ways, and only trust a match.
     var one = async function (d, div) { var r = await ZXingWASM.readBarcodes(split(d, div), { formats: ['EAN13', 'EAN8', 'UPCA', 'UPCE'], tryHarder: true, maxNumberOfSymbols: 1, binarizer: 'FixedThreshold' }); return r[0] && r[0].text || ''; };
