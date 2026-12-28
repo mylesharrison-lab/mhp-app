@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Steps test</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steps test">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+body{margin:0;background:#0B0B0C;color:#fff;font:18px/1.5 -apple-system,system-ui,sans-serif;padding:max(28px,env(safe-area-inset-top)) 22px 28px;box-sizing:border-box}
+h1{font-size:26px;margin:0 0 12px}ol{padding-left:24px}li{margin-bottom:8px}p{color:#D5D8DF}
+a{display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none;border-radius:26px;min-height:54px;max-width:420px;background:#1F5EDC;color:#fff}a:focus-visible{outline:3px solid #7FA6F5;outline-offset:2px}
+iframe{border:0;width:100%;max-width:420px;height:62px;margin-top:16px}
+</style>
+</head>
+<body>
+<h1>Steps test</h1>
+<div id="a"></div>
+<script>
+// Only proves that a button in a home screen app can run a shortcut called "MHP Steps". Sends and reads nothing.
+var GO = 'shortcuts://run-shortcut?name=MHP%20Steps', A = document.getElementById('a');
+if (!navigator.standalone && /iPhone|iPad/.test(navigator.userAgent)) A.innerHTML = '<p>First put this page on your home screen:</p><ol><li>Tap the Share button in Safari</li><li>Tap Add to Home Screen. If it shows Open as Web App, leave that on</li><li>Tap Add</li><li>Open Steps test from your home screen</li></ol>';
+else {
+  A.innerHTML = '<p>Tap each button. Your steps should show each time.</p><a href="' + GO + '">Button 1</a>';
+  // Button 2 sits in a frame, the way the real app does, and asks this page to open the shortcut.
+  var f = document.createElement('iframe'); f.title = 'Button 2'; f.setAttribute('sandbox', 'allow-scripts');
+  f.srcdoc = '<style>body{margin:0}button{font:700 18px -apple-system,system-ui,sans-serif;border:0;border-radius:26px;height:54px;width:100%;background:#fff;color:#0B0B0C}</style><button onclick="parent.postMessage(\'steps\',\'*\')">Button 2</button>';
+  A.appendChild(f); addEventListener('message', function (e) { if (e.source === f.contentWindow && e.data === 'steps') location.href = GO; });
+}
+</script>
+</body>
+</html>
