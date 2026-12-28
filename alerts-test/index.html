@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>MHP alerts test</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alerts test">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+body{margin:0;background:#0B0B0C;color:#fff;font:18px/1.5 -apple-system,system-ui,sans-serif;padding:max(28px,env(safe-area-inset-top)) 22px 28px;box-sizing:border-box}
+h1{font-size:26px;margin:0 0 12px}ol{padding-left:24px}li{margin-bottom:8px}p{color:#D5D8DF}
+button{font:inherit;font-weight:700;border:0;border-radius:26px;min-height:54px;width:100%;max-width:420px;background:#1F5EDC;color:#fff}button:focus-visible{outline:3px solid #7FA6F5;outline-offset:2px}
+textarea{width:100%;max-width:420px;height:120px;box-sizing:border-box;font:16px/1.4 monospace;border-radius:14px;padding:12px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<h1>Alerts test</h1>
+<div id="a"></div>
+<p id="s" role="status"></p>
+<script>
+var KEY = 'BJTqV-s9uduOHXUQpE19kFW_APlDVKoRo3IvtJTcSwuaSpIfOAexBKaY9Ij-DEw9IZmZR-VGr_xSlVo_KrYI_xc';   // the public half: safe to be here
+var A = document.getElementById('a'), st = document.getElementById('s'), say = function (t) { st.textContent = t; };
+var app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+function bytes(s) { return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); }
+function copy(sub) {
+  A.innerHTML = '<p>Alerts are on. Copy this code and paste it into the chat with Claude.</p><textarea readonly aria-label="Your code"></textarea><button type="button">Copy the code</button>';
+  var t = A.querySelector('textarea'); t.value = JSON.stringify(sub);
+  A.querySelector('button').onclick = function () { navigator.clipboard.writeText(t.value).then(function () { say('Copied. Now paste it into the chat.'); }, function () { t.select(); say('Press and hold the code, then tap Copy.'); }); };
+}
+async function on() {
+  try {
+    say('Asking your phone...');
+    if (await Notification.requestPermission() !== 'granted') return say('Alerts are switched off for this page. Turn them on in Settings > Notifications > Alerts test, then try again.');
+    say('Setting up...'); var r = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    copy(await r.pushManager.getSubscription() || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(KEY) })); say('');
+  } catch (e) { say('That did not work. Send Claude this message: ' + e.name + ', ' + e.message); }
+}
+if (!app && /iPhone|iPad/.test(navigator.userAgent)) A.innerHTML = '<p>First put this page on your home screen:</p><ol><li>Tap the Share button in Safari</li><li>Tap Add to Home Screen. If it shows Open as Web App, leave that on</li><li>Tap Add</li><li>Open Alerts test from your home screen</li></ol>';
+else if (!('PushManager' in window && 'serviceWorker' in navigator && 'Notification' in window)) say('This phone can\'t show alerts from here. Check the phone is up to date, then tell Claude.');
+else { A.innerHTML = '<p>Tap the button, then tap Allow when your phone asks.</p><button type="button">Turn on alerts</button>'; A.querySelector('button').onclick = on;
+  navigator.serviceWorker.getRegistration('./').then(function (r) { return r && r.pushManager.getSubscription(); }).then(function (x) { if (x) copy(x); }); }
+</script>
+</body>
+</html>
