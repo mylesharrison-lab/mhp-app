@@ -60,6 +60,11 @@
       var src = e.source, org = e.origin, say = function (r) { src.postMessage({ mhp: 'al', w: w, r: r }, org); }, bad = function () { say({ s: 'fail' }); };
       loadAl().then(function (m) { if (w === 'al-on') m.ask(say); else (w === 'al-off' ? m.off() : m.state()).then(say, bad); }, bad);
     });
+    // Sync my steps (28 Dec 2026): the app asks, this page opens the client's MHP Steps shortcut with their own write only code.
+    window.addEventListener('message', function (e) {
+      if (!e.data || e.data.mhp !== 'steps' || !/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !/^[a-f0-9]{32}$/.test(e.data.code)) return;
+      location.href = 'shortcuts://run-shortcut?name=MHP%20Steps&input=text&text=' + e.data.code;
+    });
     f.addEventListener('load', function () { setTimeout(hide, 6000); });
     setTimeout(hide, 15000);
   } else {
