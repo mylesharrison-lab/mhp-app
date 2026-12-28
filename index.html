@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="MH Performance">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="icon" sizes="192x192" href="icon-192.png">
@@ -51,6 +52,13 @@
       if (e.data.mhp === 'scan-warm') load().then(function (m) { m.warm().catch(function () {}); }, function () {});
       if (e.data.mhp !== 'scan') return; var src = e.source, org = e.origin, say = function (o) { o.mhp = 'scan-' + o.mhp; src.postMessage(o, org); };
       say({ mhp: 'ok' }); load().then(function (m) { m.open(function (r) { say({ mhp: 'done', r: r }); }); }, function () { say({ mhp: 'done', r: null, fail: true }); });
+    });
+    // Lock screen alerts (28 Dec 2026): same rule, only the app inside this page can ask, and only it gets the answer.
+    var alr = null, loadAl = function () { return alr = alr || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'alerts/alerts.js'; s.onload = function () { ok(window.MhpAlerts); }; s.onerror = function () { alr = null; s.remove(); no(); }; document.head.appendChild(s); }); };
+    window.addEventListener('message', function (e) {
+      var w = e.data && e.data.mhp; if (['al-state', 'al-on', 'al-off'].indexOf(w) < 0 || !/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.source) return;
+      var src = e.source, org = e.origin, say = function (r) { src.postMessage({ mhp: 'al', w: w, r: r }, org); }, bad = function () { say({ s: 'fail' }); };
+      loadAl().then(function (m) { if (w === 'al-on') m.ask(say); else (w === 'al-off' ? m.off() : m.state()).then(say, bad); }, bad);
     });
     f.addEventListener('load', function () { setTimeout(hide, 6000); });
     setTimeout(hide, 15000);
